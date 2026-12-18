@@ -1,123 +1,185 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  /><title>Wistful Hollow</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(ellipse at top, #234343, #101e26 75%);
-      color: #ffeac1;
-      font: 16px Georgia;
-      text-align: center;
-    }
-    main {
-      width: min(96vw, 1200px, 141vh);
-    }
-    h1 {
-      font-weight: normal;
-      font-size: clamp(29px, 5vh, 58px);
-      letter-spacing: 0.03em;
-      margin: 0 0 6px;
-    }
-    small {
-      font: 12px monospace;
-      letter-spacing: 0.22em;
-      color: #eabe79;
-    }
-    section {
-      position: relative;
-      margin: 20px auto;
-      outline: 1px solid #bd975d;
-      outline-offset: 5px;
-      box-shadow: 0 16px 50px #08161c;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      image-rendering: pixelated;
-    }
-    aside,
-    article {
-      position: absolute;
-      background: #152733f7;
-      border: 2px solid #efbf7b;
-      padding: 12px;
-      bottom: 4%;
-      left: 50%;
-      transform: translateX(-50%);
-      box-shadow: 0 4px #19222a66;
-    }
-    article {
-      width: min(94%, 600px);
-      font-size: clamp(14px, 2.2vw, 21px);
-      line-height: 1.35;
-    }
-    p {
-      margin: 7px;
-    }
-    b {
-      color: #ffd184;
-    }
-    footer,
-    button,
-    aside,
-    input {
-      font: 14px monospace;
-    }
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      color: #bbd1bd;
-    }
-    button,
-    input {
-      padding: 7px;
-      background: #233b40;
-      color: #fff0c8;
-      border: 1px solid #789383;
-      max-width: 60%;
-    }
-    button {
-      cursor: pointer;
-    }
-    button:hover {
-      background: #436158;
-    }
-  </style>
-  <main>
-    <h1>Wistful Hollow</h1>
-    <small>✦ THE FORGOTTEN WELL ✦</small>
-    <section>
-      <div id="game"></div>
-      <aside hidden></aside>
-      <article hidden>
-        <b></b>
-        <p></p>
-        <form hidden>
-          <input
-            aria-label="Answer"
-            autocomplete="off"
-            maxlength="80"
-          /><button>Answer</button>
-        </form>
-        <button id="close">Close · Esc</button>
-      </article>
-    </section>
-    <footer>
-      WASD / arrows · Move　 Shift · Run　 E · Interact <span></span
-      ><button id="reset">Restart</button>
-    </footer>
-  </main>
-  <script type="module" src="./main.ts"></script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Wistful Hollow · Echoes of Pan</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #100f1c;
+        color: #ffe4ba;
+        display: grid;
+        place-items: center;
+        min-height: 100svh;
+        font: 16px Georgia;
+      }
+      main {
+        width: min(100vw, 158vh, 1440px);
+      }
+      section {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        image-rendering: pixelated;
+      }
+      section:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          transparent 0 3px,
+          #18092414 3px 4px
+        );
+        box-shadow: inset 0 0 7vw #140c2666;
+        z-index: 1;
+      }
+      header {
+        position: absolute;
+        inset: 9% 0 auto;
+        text-align: center;
+        text-shadow:
+          0 4px #542842,
+          0 6px #241830;
+      }
+      h1 {
+        font-size: min(9vw, 14vh, 130px);
+        letter-spacing: -0.055em;
+        font-weight: normal;
+        margin: 0;
+        line-height: 1;
+      }
+      h2 {
+        font: bold min(1.7vw, 2.7vh, 24px) monospace;
+        letter-spacing: 0.48em;
+        margin: 1.2% 0;
+        color: #ffdd9e;
+      }
+      nav {
+        position: absolute;
+        bottom: 9%;
+        width: 100%;
+        justify-content: center;
+        display: flex;
+        gap: 12px;
+        z-index: 2;
+      }
+      button {
+        background: #211b33;
+        color: #ffe3b6;
+        border: 1px solid #e19a79;
+        padding: 10px 16px;
+        font: bold clamp(12px, 1.15vw, 18px) monospace;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible,
+      nav button:first-child {
+        color: #29192a;
+        background: #ffca88;
+      }
+      article {
+        position: absolute;
+        bottom: 5%;
+        left: 10%;
+        width: 80%;
+        background: #171528f7;
+        box-shadow: 0 4px #100e1d;
+        border: 2px solid #ce896d;
+        padding: 2%;
+        z-index: 3;
+        max-height: 91%;
+        overflow: auto;
+      }
+      strong,
+      footer,
+      #hud,
+      #hint {
+        font: bold clamp(11px, 1.14vw, 17px) monospace;
+      }
+      strong {
+        color: #ffb079;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      p {
+        font-size: clamp(16px, 1.65vw, 24px);
+        line-height: 1.4;
+        margin: 1.3% 0 2%;
+        white-space: pre-line;
+      }
+      article div,
+      footer {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      footer {
+        align-items: center;
+        justify-content: center;
+        color: #b29aa6;
+        padding: 12px 0;
+      }
+      footer button {
+        border: 0;
+        padding: 7px 10px;
+      }
+      #hud,
+      #hint {
+        position: absolute;
+        background: #151326ed;
+        padding: 9px 14px;
+        left: 2%;
+        top: 3%;
+        max-width: 96%;
+        z-index: 2;
+      }
+      #hint {
+        top: auto;
+        bottom: 3%;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        color: #ffe998;
+      }
+      [hidden],
+      #hud:empty,
+      #hint:empty {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <canvas width="480" height="270"></canvas>
+        <header>
+          <h1>Wistful Hollow</h1>
+          <h2>ECHOES OF PAN</h2>
+        </header>
+        <nav></nav>
+        <div id="hud"></div>
+        <div id="hint"></div>
+        <article hidden>
+          <strong></strong>
+          <p></p>
+          <div></div>
+        </article>
+      </section>
+      <footer>
+        WASD / arrows · Walk　 Shift · Run　 E · Interact　 1–3 · Choose
+        <button id="journal">J · Journal</button
+        ><button id="sound">Sound on</button><button id="menu">Title</button>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
 </html>

@@ -1,23 +1,22 @@
-# Wistful Hollow · The Forgotten Well
+# Wistful Hollow · Echoes of Pan
 
-This standalone browser starter leaves the Python game intact. Install Node 22.12 or newer, then run these commands from the repository root.
+[Play on GitHub Pages](https://jphil46664.github.io/WistfulHollow/) with a keyboard and headphones.
 
-```sh
-cd web
-npm ci
-npm run dev
-```
+## Barnaby's field guide
 
-Open the local address Vite prints. Use arrows or WASD, hold Shift to run, press E near something and Escape to close. Visit the keeper by the cottage, investigate the well to the east and cross the northern gate. Restart clears the puzzle. Only the gate state persists, in this browser.
+Use arrows or WASD, hold Shift to run and press E near a door or display. Choose responses with the number keys or mouse. E also chooses the first response. J pauses for the journal and street map. Each day lasts three minutes of active play. Return to the host before 18:00. Time stops for dialogue. If caught, retry the day or sacrifice the night.
 
-## Make your own version
+From the car, run left along the road. Turn north between the first two columns of buildings. The mall is at the northwest corner. Inside, use gaps between fixtures and press E close to a sparkle. A miss reveals a clue. If the shoppers beat you, take the stairs on the right. Return through the bottom exit. Oscar is at the studio one street south.
 
-1. Edit public/story.json and refresh. Each key matches an object name. The well accepts any listed answer ignoring case and outer spaces. Its hint appears after a wrong guess. The single puzzle opens the gate and changes the keeper's dialogue. The ending triggers north of the gate. Answers ship to players.
-2. Open public/village.tmj in Tiled. Paint the Ground layer with the embedded tileset. Tile IDs 1–3 are grass, 4 path, 5 solid water and 6 bridge. Keep every cell painted. Use a finite orthogonal 16 px grid, CSV tile data, no tile flips. Save as JSON map (.tmj).
-3. Move rectangles on Objects with grid snapping. Names select art and dialogue. Each rectangle is solid and anchors the image at its bottom center. Keep one hero (spawn), gate, well and keeper. Duplicate oak, maple and home as desired. Keep a solid barrier either side of the gate.
-4. Replace PNGs in public/art. tiles.png is one row of six 16×16 tiles. hero.png and keeper.png have 16×24 frames, three columns (idle, left step, right step) and four rows (down, left, right, up). The keeper uses the first frame. Other props use single transparent images. Keep the filenames. Reload after saving.
-5. For a new prop, add its filename stem to the image list in main.ts, create a matching rectangle and optionally add a story entry with title and text. New puzzle mechanics require code.
+There are seven jobs, seven night stories and three endings. Finishing a job and hearing the whole story are separate goals. Listen carefully to what each resident misses. The arcade staff room grants extra time once a day after you have a keepsake.
 
-## GitHub Pages
+Progress lives in this browser under hollow.pan.1. Continue resumes the last saved location or restarts the current conversation. New journey replaces that save. There is no account or cloud sync.
 
-Run npm run build from web. The contents of dist are ready for a static host. Relative URLs support /WistfulHollow/. To publish automatically after merging, select GitHub Actions under Settings → Pages and copy web/pages.yml.example to .github/workflows/pages.yml at the repository root. Commit that workflow on main. Check Actions for the published URL. Review your existing Pages configuration before replacing any live site.
+## Make changes
+
+Use Node 22.12 or newer. From this folder run npm ci and npm run dev. Use npm run build to check TypeScript and create dist. Changes under web on main publish automatically via the repository Pages workflow.
+
+- Edit public/chapters.json for the seven hosts in story order. Keep the order and keys intact. The correct answer index starts at zero. opening, ask, memory, follow and secret form the full conversation. avoid ends it early. The symbol is Pan's final clue.
+- Redraw public/art/cast.png using a 32 × 40 grid. Columns are idle and two walking frames. Each character has four rows facing down, left, right and up. Characters are Barnaby followed by the seven hosts in chapter order. Feet align at (16,35). Keep transparency. Trees are oak.png and maple.png.
+- art.ts draws the storefronts, skyline, car and apparition. main.ts controls the street grid, interiors, searches, curfew, audio and endings. The runtime uses Canvas 2D. The earlier village.tmj and story.json are preserved from the well prototype and do not control this town.
+- The standalone Python project elsewhere in the repository is separate.
