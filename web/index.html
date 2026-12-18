@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Wistful Hollow</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at top, #234343, #101e26 75%);
+      color: #ffeac1;
+      font: 16px Georgia;
+      text-align: center;
+    }
+    main {
+      width: min(96vw, 1200px, 141vh);
+    }
+    h1 {
+      font-weight: normal;
+      font-size: clamp(29px, 5vh, 58px);
+      letter-spacing: 0.03em;
+      margin: 0 0 6px;
+    }
+    small {
+      font: 12px monospace;
+      letter-spacing: 0.22em;
+      color: #eabe79;
+    }
+    section {
+      position: relative;
+      margin: 20px auto;
+      outline: 1px solid #bd975d;
+      outline-offset: 5px;
+      box-shadow: 0 16px 50px #08161c;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+    }
+    aside,
+    article {
+      position: absolute;
+      background: #152733f7;
+      border: 2px solid #efbf7b;
+      padding: 12px;
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 4px #19222a66;
+    }
+    article {
+      width: min(94%, 600px);
+      font-size: clamp(14px, 2.2vw, 21px);
+      line-height: 1.35;
+    }
+    p {
+      margin: 7px;
+    }
+    b {
+      color: #ffd184;
+    }
+    footer,
+    button,
+    aside,
+    input {
+      font: 14px monospace;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #bbd1bd;
+    }
+    button,
+    input {
+      padding: 7px;
+      background: #233b40;
+      color: #fff0c8;
+      border: 1px solid #789383;
+      max-width: 60%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #436158;
+    }
+  </style>
+  <main>
+    <h1>Wistful Hollow</h1>
+    <small>✦ THE FORGOTTEN WELL ✦</small>
+    <section>
+      <div id="game"></div>
+      <aside hidden></aside>
+      <article hidden>
+        <b></b>
+        <p></p>
+        <form hidden>
+          <input
+            aria-label="Answer"
+            autocomplete="off"
+            maxlength="80"
+          /><button>Answer</button>
+        </form>
+        <button id="close">Close · Esc</button>
+      </article>
+    </section>
+    <footer>
+      WASD / arrows · Move　 Shift · Run　 E · Interact <span></span
+      ><button id="reset">Restart</button>
+    </footer>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</html>

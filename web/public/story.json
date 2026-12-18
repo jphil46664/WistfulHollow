@@ -1,0 +1,26 @@
+{
+  "keeper": {
+    "title": "Elia · Well keeper",
+    "text": "I dropped a secret down the well. It gave it straight back. Find its name and the north gate will open.",
+    "after": "Hear the bells? Nobody’s walked that road in years."
+  },
+  "home": {
+    "title": "The cottage",
+    "text": "A note on the door reads, “Gone to listen to the well.”"
+  },
+  "gate": {
+    "title": "Moon gate",
+    "text": "A silver inscription reads, “Speak my name at the well to the east.”"
+  },
+  "well": {
+    "title": "The forgotten well",
+    "text": "I have no voice of my own, yet I answer when you call. What am I?",
+    "answers": ["echo", "an echo", "the echo"],
+    "hint": "Try shouting into a canyon.",
+    "after": "Your words return, then fade. The north gate is open."
+  },
+  "ending": {
+    "title": "Beyond the hollow",
+    "text": "The mist lifts. Somewhere ahead, a second bell rings. You’ve reached the end of the demo."
+  }
+}
