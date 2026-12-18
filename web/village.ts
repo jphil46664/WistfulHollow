@@ -1,3 +1,4 @@
+import { building, founder, piazza, widths } from "./district";
 import {
   c,
   backdrop,
@@ -31,59 +32,24 @@ export function solid(x: number, y: number) {
     y > 714 ||
     (Math.abs(x - bank(y)) < 23 &&
       !world.bridges.some((v) => Math.abs(v - y) < 15)) ||
+    Math.hypot(x - 267, y - 344) < 18 ||
+    extras.some(
+      ([a, b], i) =>
+        Math.abs(x - a) < widths[i + 16] && y > b - 57 && y < b + 4,
+    ) ||
     world.doors.some(
       ([a, b], i) =>
-        Math.abs(x - a) < (i === 15 ? 32 : 52) &&
-        y > b - (i === 15 ? 22 : 55) &&
+        Math.abs(x - a) < widths[i] &&
+        y > b - (i === 15 ? 22 : i === 0 ? 99 : 48) &&
         y < b + 5,
     )
   );
 }
-function house(x: number, y: number, i: number, name: string) {
-  let roof = ["#ab4446", "#487077", "#814358", "#b35b42"][i % 4],
-    wood = "#673d47";
-  oval(x, y - 2, 60, 10, "#38545180");
-  box(x - 49, y - 54, 98, 55, ink);
-  box(x - 46, y - 53, 92, 50, "#edb574");
-  for (let j = -44; j <= 44; j += 22) box(x + j - 2, y - 45, 4, 43, wood);
-  for (let k of [-30, 30]) {
-    box(x + k - 10, y - 31, 20, 23, wood);
-    box(x + k - 8, y - 29, 16, 19, gold);
-    box(x + k - 1, y - 29, 2, 19, wood);
-    box(x + k - 8, y - 21, 16, 2, wood);
-    box(x + k - 11, y - 10, 23, 5, "#433749");
-    for (let u = 0; u < 8; u++)
-      oval(
-        x + k - 10 + u * 3,
-        y - 11 - (u % 3),
-        2,
-        2,
-        u % 2 ? coral : "#738648",
-      );
-  }
-  box(x - 10, y - 30, 20, 30, ink);
-  box(x - 8, y - 28, 16, 27, wood);
-  box(x + 4, y - 15, 2, 3, gold);
-  box(x - 12, y, 24, 4, "#c38d77");
-  box(x + 24, y - 86, 12, 35, wood);
-  box(x + 22, y - 86, 16, 5, ink);
-  for (let j = 0; j < 18; j++) {
-    let w = 36 + j;
-    box(x - w - 2, y - 78 + 2 * j, w * 2 + 4, 4, ink);
-    box(x - w, y - 78 + 2 * j, w * 2, 2, j % 4 ? roof : wood);
-    for (let q = -w + 2; q < w - 5; q += 9)
-      if (j % 4 === 1) box(x + q, y - 78 + 2 * j, 5, 1, "#ffb075");
-  }
-  if (i % 3 === 0) {
-    for (let j = 0; j < 19; j++) box(x - j, y - 91 + j * 2, j * 2 + 1, 2, ink);
-    oval(x, y - 66, 9, 9, cream);
-    box(x, y - 73, 1, 8, ink);
-    box(x, y - 66, 5, 1, ink);
-  }
-  box(x - 39, y - 47, 78, 16, ink);
-  box(x - 38, y - 46, 76, 1, gold);
-  label(name.toUpperCase(), x, y - 35, cream, 10);
-}
+const extras = [
+  [231, 249],
+  [175, 467],
+  [401, 449],
+];
 export function design(data: typeof Layout, names: string[]) {
   world = data;
   land = backdrop(960, 720, () => {
@@ -174,22 +140,38 @@ export function design(data: typeof Layout, names: string[]) {
         continue;
       c.drawImage(trees[i % 4 ? 0 : 1], x - 24, y - 50);
     }
+    piazza();
+    extras.forEach(([x, y], j) =>
+      building(x, y, j + 16, ["Bakery", "Jams", "Finch"][j]),
+    );
     world.doors.forEach(([x, y], i) =>
-      i === 15 ? car(x, y) : house(x, y, i, names[i]),
+      i === 15 ? car(x, y) : building(x, y, i, names[i]),
     );
   });
 }
-export function landscape(t: number, got: string[]) {
+export function landscape(t: number, got: string[], time: number) {
   c.drawImage(land, 0, 0);
   for (let j = 0; j < 80; j++) {
     let y = (j * 31 + t / 65) % 720;
     if (!world.bridges.some((v) => Math.abs(v - y) < 20))
       box(bank(y) - 12 + rand(j) * 22, y, 4, 1, cream);
   }
+  if (time < 80 || got.includes("mason"))
+    for (let x of [165, 360])
+      for (let y of [301, 413]) {
+        oval(x, y - 38, 17, 17, "#ffbf6222");
+        oval(x, y - 38, 9, 9, "#ffcb7044");
+        box(x - 2, y - 43, 4, 8, cream);
+      }
   for (const d of world.discoveries) {
     let { x, y, kind, id } = d,
       done = got.includes(id);
-    if (kind === "friend") {
+    if (kind === "statue") founder(x, y, got.includes("mason"));
+    else if (kind === "house") {
+    } else if (kind === "bench") {
+      box(x - 16, y - 7, 32, 8, ink);
+      for (let j = 0; j < 3; j++) box(x - 17, y - 15 + j * 5, 34, 4, "#944535");
+    } else if (kind === "friend") {
       animal(1 + (id.length % 6), x, y);
       label(d.name.split(" ")[0], x, y - 28, cream);
     } else if (kind === "well") {
@@ -218,7 +200,13 @@ export function landscape(t: number, got: string[]) {
         "✦",
         x,
         y -
-          (kind === "friend" || kind === "well" ? 43 : 23) +
+          (kind === "statue"
+            ? 80
+            : kind === "house"
+              ? 5
+              : kind === "friend" || kind === "well"
+                ? 43
+                : 23) +
           Math.sin(t * 0.004) * 2,
         gold,
         14,
@@ -241,6 +229,7 @@ export function atlas(
     box(a - 30, b - 10, 60, 12, ink);
     label(names[i], a, b, i === target ? gold : cream, 9);
   });
+  label("Founders’ Sq.", 133, 106, cream, 8);
   for (let d of world.discoveries)
     if (!got.includes(d.id)) label("✦", d.x / 2, d.y * 0.308, gold, 10);
   oval(x / 2, y * 0.308, 4, 4, ink);

@@ -8,7 +8,7 @@ Walk with the arrows or WASD, hold Shift to run and press E to interact. Use num
 
 Start by following the lane northwest from the car. Look for Nell near the cinema. Your first job takes you to the mall in the northwest corner. A missed search gives a hint. Try the stairs to the right if the shoppers beat you. Exit at the bottom, then find Oscar in the studio south of the mall.
 
-Each day lasts three minutes of active play. Shelter before 18:00. If caught, retry or lose the night. Finish the seven jobs and listen closely to the hosts for a chance at both roads out. Side errands are optional. The browser saves your progress locally under hollow.pan.1. Continuing an older save keeps the day and story progress and moves outdoor players to the car.
+Each day lasts six minutes of active play. From 14:00 the melody slows and a low echo grows louder. Visit the bronze bear in the square west of the middle bridge to start exploring the 22 discoveries. Shelter before 18:00. If caught, retry or lose the night. Finish the seven jobs and listen closely to the hosts for a chance at both roads out. Side errands are optional. The browser saves your progress locally under hollow.pan.1. Continuing an older save keeps the day and story progress and moves outdoor players to the car.
 
 ## Your first edit in GitHub
 
@@ -39,7 +39,7 @@ Walk right from the car. Press E near the card and check J → Album. Every disc
 
 ## Change the village
 
-The map is 960 × 720 pixels. The upper left is (0, 0). X increases to the right and Y increases down. The car is at (267, 666). Leave at least 60 pixels between a pickup and a door. Avoid water and walls. Door coordinates define the entrance, with the building extending about 52 pixels either side and 55 upward for collision.
+The map is 960 × 720 pixels. The upper left is (0, 0). X increases to the right and Y increases down. The car is at (267, 666). Leave at least 60 pixels between a pickup and a door. Avoid water and walls. Door coordinates define the entrance, with individual building widths defined in district.ts. The bakery, preserves shop and clockmaker have separate coordinates in village.ts under extras. Keep their interaction points in village.json aligned.
 
 Move an existing building by editing its pair in doors. Keep the order below. Each inner list in lanes is a path through a sequence of coordinate pairs. bridges lists the vertical positions of crossings. Adjust paths to match moved entrances. village.ts draws the village and handles collision. Adding a new enterable interior needs code in main.ts. The old village.tmj and story.json belong to the earlier demo.
 

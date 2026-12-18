@@ -185,6 +185,10 @@ function startPage() {
               s.y = 696;
             }
           }
+          if (s.room < 0 && solid(s.x, s.y)) {
+            s.x = 267;
+            s.y = 696;
+          }
           play();
           if (s.finished) ending(s.finished);
           else if (s.phase === "night") night();
@@ -367,10 +371,16 @@ function explore(i: number) {
             tone(550, 0.4, 0.4);
             finish();
           } else
-            say(d.name, "The bucket slips back into the dark.", [
-              ["Try again", () => explore(i)],
-              ["Leave", close],
-            ]);
+            say(
+              d.name,
+              d.kind === "well"
+                ? "The bucket slips back into the dark."
+                : "The clock whirs, then falls silent.",
+              [
+                ["Try again", () => explore(i)],
+                ["Leave", close],
+              ],
+            );
         },
       ]),
     );
@@ -412,7 +422,7 @@ function work() {
       o,
       () => {
         if (i !== a.answer) {
-          s.time = Math.max(1, s.time - 8);
+          s.time = Math.max(1, s.time - 4);
           say(
             a.name,
             "“Something’s off. Let’s check the clue again.” Eight seconds lost.",
@@ -690,7 +700,7 @@ function interact() {
       return;
     }
     s.bonus = true;
-    s.time += 60;
+    s.time += 30;
     save();
     say(
       "Behind the arcade",
@@ -792,7 +802,7 @@ function street(t: number) {
     camY = Math.round(Math.min(450, Math.max(0, s.y - 135)));
   c.save();
   c.translate(-camX, -camY);
-  landscape(t, s.finds);
+  landscape(t, s.finds, s.time);
   for (let i = 0; i < 16; i++) {
     let { x, y } = point(i);
     if (i === destination())
@@ -953,7 +963,7 @@ function room(t: number) {
       dist(x, y) < 15 &&
       clock > until
     ) {
-      s.time -= 6;
+      s.time -= 3;
       message("Lost in the crowd · −6 seconds");
       tone(96);
     }
@@ -977,6 +987,7 @@ function frame(t: number) {
     audio,
     sound,
     intro >= 4 ? "silence" : intro >= 0 || title ? "soft" : s.phase,
+    !title && intro<0 ? Math.min(1, Math.max(0, 1 - s.time / 80)) : 0,
   );
   if (intro >= 0) {
     bedside(t, intro);
@@ -1014,7 +1025,7 @@ function frame(t: number) {
       }
     }
     let before = s.time;
-    s.time -= dt;
+    s.time -= dt / 2;
     if (s.room >= 0) {
       const was = s.inside;
       s.inside += dt;

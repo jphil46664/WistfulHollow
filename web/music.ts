@@ -3,7 +3,12 @@ let next = 0,
   beat = 0,
   bus: GainNode,
   mode = "";
-export function music(a: AudioContext | undefined, on: boolean, scene: string) {
+export function music(
+  a: AudioContext | undefined,
+  on: boolean,
+  scene: string,
+  dusk = 0,
+) {
   if (!a) return;
   if (!bus) {
     bus = a.createGain();
@@ -16,8 +21,9 @@ export function music(a: AudioContext | undefined, on: boolean, scene: string) {
     next = a.currentTime;
     mode = scene;
   }
+  if (scene === "night" || scene === "final") dusk = 1;
   const slow = scene !== "day",
-    step = score.step * (slow ? 1.45 : 1);
+    step = score.step * (slow ? 1.35 : 1 + 0.17 * dusk);
   if (next < a.currentTime) next = a.currentTime;
   while (next < a.currentTime + 0.14) {
     const at = next;
@@ -40,15 +46,27 @@ export function music(a: AudioContext | undefined, on: boolean, scene: string) {
       play(
         score.melody[beat % score.melody.length],
         slow ? "triangle" : "square",
-        slow ? 0.036 : 0.014,
-        1.9,
+        slow ? 0.036 : 0.013 - 0.005 * dusk,
+        2.7,
       );
+      if (dusk > 0) {
+        if (beat % 8 === 0) play(38, "triangle", 0.047 * dusk, 9);
+        if (beat % 8 === 6)
+          play(root + (beat % 16 === 6 ? 7 : 1), "triangle", 0.027 * dusk, 3);
+        if (beat % 2 === 0)
+          play(
+            (score.melody[beat % score.melody.length] || 12) - 12,
+            "square",
+            0.006 * dusk,
+            2.4,
+          );
+      }
       if (beat % 4 === 0) play(root - 12, "triangle", 0.046, 4);
       if (!slow && beat % 2)
         play(
           root + [12, 7, 19, 7][Math.floor(beat / 2) % 4],
           "square",
-          0.006,
+          0.005 * (1 - 0.82 * dusk),
           0.9,
         );
     }
