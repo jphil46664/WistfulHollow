@@ -1,0 +1,14 @@
+{
+  "name": "wistful-hollow",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit --skipLibCheck --target es2022 --moduleResolution bundler --module esnext main.ts && vite build --base=./"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}
