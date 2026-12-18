@@ -1,4 +1,4 @@
-export const c = document.querySelector("canvas")!.getContext("2d")!;
+export let c = document.querySelector("canvas")!.getContext("2d")!;
 c.imageSmoothingEnabled = false;
 export const ink = "#1b172b",
   gold = "#ffdc87",
@@ -155,4 +155,18 @@ export function shop(x: number, y: number, s: string, i: number) {
     box(x - 64 + j * 8, y - 43, 8, 8, j % 2 ? k : "#803c58");
   for (let j = 0; j < 17; j++)
     box(x - 66 + rand(i * 17 + j) * 130, y - 5 + rand(j) * 9, 3, 2, "#758856");
+}
+export function backdrop(w: number, h: number, draw: () => void) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const original = c;
+  c = canvas.getContext("2d")!;
+  c.imageSmoothingEnabled = false;
+  try {
+    draw();
+  } finally {
+    c = original;
+  }
+  return canvas;
 }

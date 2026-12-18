@@ -1,0 +1,32 @@
+{
+ "doors":[[170,142],[348,263],[799,139],[866,381],[102,327],[290,432],[632,208],[755,483],[120,543],[673,630],[640,353],[383,603],[321,111],[895,603],[571,503],[267,666]],
+ "bridges":[189,406,587],
+ "lanes":[
+ [[170,163],[254,195],[321,131],[401,189],[561,189],[632,228],[716,190],[799,159],[910,212]],
+ [[102,348],[176,309],[254,195],[302,273],[348,283],[411,406],[547,406],[640,374],[694,301],[632,228]],
+ [[102,348],[158,420],[120,563],[195,596],[267,666],[360,630],[383,623],[490,587],[610,587],[673,650],[798,665],[895,623]],
+ [[158,420],[240,472],[290,452],[411,406],[363,492],[288,551],[195,596]],
+ [[547,406],[571,523],[610,587],[755,503],[866,401],[903,513],[895,623]],
+ [[716,190],[819,246],[866,401],[752,379],[640,374],[660,450],[755,503]]],
+ "discoveries":[
+ {"id":"nell","x":185,"y":599,"kind":"friend","name":"Nell · postmistress","text":"“Three postcards fell out of my satchel. One near the studio, one by the fair, one east of the low bridge. If you see them, bring them back?”","needs":["rain","ride","reed"],"reward":"Copper postal bell","thanks":"“Look at the stamps. All addressed to us, from us. We sent these on the day the bypass opened.” Nell gives me her bicycle bell. For a moment I hear wheels on gravel."},
+ {"id":"rain","x":46,"y":382,"kind":"card","name":"Rain postcard","text":"Two little bears share an umbrella. On the back, in pencil, “Make it big enough for three.”"},
+ {"id":"ride","x":862,"y":194,"kind":"card","name":"Carousel postcard","text":"The last horse on the carousel is facing the other way. Its saddle is still warm."},
+ {"id":"reed","x":559,"y":606,"kind":"card","name":"Reed postcard","text":"A picture of the meadow before the first shop. A small figure stands knee-deep in the rushes."},
+ {"id":"well","x":246,"y":337,"kind":"well","name":"The whispering well","text":"Three bells on a string. A scratched inscription reads, “First a whisper, then a shout, then somewhere in between.”","choices":["Low · high · middle","High · middle · low","Low · middle · high"],"answer":0,"reward":"Moonstone","thanks":"The bucket rises by itself. A pale stone sits inside. There’s a wet paw print next to mine."},
+ {"id":"rose","x":380,"y":525,"kind":"flower","name":"Wild rose","text":"Clarice used to press these in our road atlas. I place one between the pages for the road home."},
+ {"id":"mill","x":416,"y":224,"kind":"sign","name":"Mill crossing","text":"“No fishing during the night shift.” Beneath it someone has carved, “We still hear the wheel.”"},
+ {"id":"pete","x":696,"y":274,"kind":"friend","name":"Pip · bell ringer","text":"“You hear six strikes, you head indoors. A seventh means he’s counting you.”","reply":"Who rings the seventh?","more":"“I don’t know. I took the clapper out in October.”"},
+ {"id":"clock","x":803,"y":546,"kind":"sign","name":"Old sundial","text":"Someone scratched the hour marks away. One word remains under the moss. Tomorrow."},
+ {"id":"key","x":93,"y":633,"kind":"card","name":"Room 19 key","text":"A hotel key on a chipped wooden fob. I remember Clarice laughing as we tried to find a nineteenth room in an inn with only twelve."},
+ {"id":"lark","x":39,"y":197,"kind":"friend","name":"Ivy · innkeeper","text":"“Lost the key to our honeymoon suite. Last guests walked south past the cinema.”","needs":["key"],"reward":"A faded photograph","thanks":"“I recognise you now.” She hands me a photograph of two bears, very young, sharing a suitcase."}
+ ],
+ "intro":[
+ ["St. Agnes Hospital · 04:12","Rain ticks against the glass. I’ve been counting the drops that make it all the way down. Clarice squeezes my paw.","Move closer"],
+ ["Clarice","“Barnaby? When you take me home, go the long way. Past the little houses. Do you remember the roses by the bridge?”","“I remember.”"],
+ ["Clarice","“Scatter my ashes there, by the water in my village. And please, love, stop for breakfast. You never do when you drive alone.”","“I promise.”"],
+ ["Barnaby","I tell her about the first time we went there. How we got lost. How she pretended she’d meant to take that turn.","Hold her paw"],
+ ["04:17","Clarice takes one last breath. I wait for the next. The nurse comes in and switches off the monitor. My wife dies with her paw in mine.","Stay a little longer"],
+ ["Barnaby","By sunrise the rain has stopped. I fold her cardigan, put our road atlas in my bag, and mark the long way home.","Three weeks later"]
+ ]
+}

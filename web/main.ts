@@ -1,3 +1,8 @@
+import { world, point, solid, design, landscape, atlas } from "./village";
+import { bedside } from "./prologue";
+import { music } from "./music";
+let intro = -1,
+  mapOpen = false;
 import {
   c,
   box,
@@ -36,17 +41,21 @@ const sites = [
   "Town Hall",
   "Arcade",
 ];
-const point = (i: number) => ({
-  x: 100 + (i % 4) * 200,
-  y: 90 + Math.floor(i / 4) * 136,
-});
+const names = () => [
+  ...sites.slice(0, 4),
+  ...chapters.slice(0, 4).map((a) => a.home),
+  ...sites.slice(4),
+  ...chapters.slice(4).map((a) => a.home),
+  "Car",
+];
 const place = (i: number) => (i < 4 ? i : i + 4);
 const length = 180;
 const fresh = () => ({
   day: 0,
   time: length,
-  x: 668,
-  y: 520,
+  x: 267,
+  finds: [] as string[],
+  y: 696,
   room: -1,
   inside: 0,
   found: false,
@@ -132,6 +141,8 @@ function buttons(node: HTMLElement, list: Option[]) {
   });
 }
 function close() {
+  mapOpen = false;
+  panel.className = "";
   panel.hidden = true;
   actions = [];
   keys.clear();
@@ -151,6 +162,9 @@ function say(
   panel.scrollTop = 0;
 }
 function startPage() {
+  mapOpen = false;
+  intro = -1;
+  panel.className = "";
   title = true;
   panel.hidden = true;
   nav.hidden = false;
@@ -164,6 +178,13 @@ function startPage() {
         "Continue",
         () => {
           s = JSON.parse(raw);
+          if (!s.finds) {
+            s.finds = [];
+            if (s.room < 0) {
+              s.x = 267;
+              s.y = 696;
+            }
+          }
           play();
           if (s.finished) ending(s.finished);
           else if (s.phase === "night") night();
@@ -177,29 +198,61 @@ function startPage() {
   opts.push([
     "New journey",
     () => {
-      if (opts.length > 1 && !confirm("Replace your current journey?")) return;
+      if (opts.length > 2 && !confirm("Replace your current journey?")) return;
       s = fresh();
       play();
-      say(
-        "Barnaby · Mile 107",
-        "The engine dies under a sign promising ten thousand jobs. On the passenger seat, Clarice’s urn tips against the road atlas. I promised my wife I’d take her ashes back to her village.",
-        [
-          [
-            "Lift the bonnet",
-            () =>
-              say(
-                "A note under the wiper",
-                "“Parts train comes in seven days. We’ll fix your car. Get indoors before six. If you hear pipes, keep walking. Especially if you hear someone you love.”",
-                [["Enter town", briefing]],
-              ),
-          ],
-        ],
-      );
+      beginIntro(false);
     },
   ]);
+  opts.push(["Replay intro", () => beginIntro(true)]);
   buttons(nav, opts);
 }
+let preview = false;
+function beginIntro(replay: boolean) {
+  preview = replay;
+  title = false;
+  nav.hidden = el("header").hidden = true;
+  hud.textContent = "";
+  panel.className = "intro";
+  const finish = () => {
+    intro = -1;
+    panel.className = "";
+    if (replay) {
+      startPage();
+      return;
+    }
+    say(
+      "Barnaby · Mile 107",
+      "The engine dies under a sign promising ten thousand jobs. On the passenger seat, Clarice’s urn tips against the road atlas. I promised my wife I’d take her ashes back to her village.",
+      [
+        [
+          "Lift the bonnet",
+          () =>
+            say(
+              "A note under the wiper",
+              "“Parts train comes in seven days. We’ll fix your car. Get indoors before six. If you hear pipes, keep walking. Especially if you hear someone you love.”",
+              [["Enter town", briefing]],
+            ),
+        ],
+      ],
+    );
+  };
+  function page(n: number) {
+    if (n >= world.intro.length) {
+      finish();
+      return;
+    }
+    intro = n;
+    let [speaker, text, next] = world.intro[n];
+    say(speaker, text, [
+      [next, () => page(n + 1)],
+      ["Skip", finish],
+    ]);
+  }
+  page(0);
+}
 function play() {
+  preview = false;
   title = false;
   nav.hidden = el("header").hidden = true;
   flash = until = 0;
@@ -244,19 +297,93 @@ function journal() {
         .filter((a, i) => s.heard[i])
         .map((a) => a.name)
         .join(", ") || "None") +
-      "\nCurfew at 18:00. Hold Shift to run. The arcade holds a spare minute.",
+      "\nCurfew at 18:00. Hold Shift to run. M opens the village map. Look for gold stars.",
     [
       ["Back", close],
-      ["Street map", mapGuide],
+      ["Village map", mapGuide],
+      ["Album", collection],
     ],
   );
 }
 function mapGuide() {
+  mapOpen = true;
+  panel.className = "map";
+  hud.textContent = "";
+  say("Mint · You     Gold · Goal and discoveries", "", [["Close map", close]]);
+}
+function collection() {
+  const list = world.discoveries
+    .filter((d) => s.finds.includes(d.id))
+    .map((d) => d.reward || d.name);
   say(
-    "Street directory · North to south",
-    "Mall      · Quick Bite · Fairground · Station\nStudio · Diner          · Toys            · Tailor\nCinema · Library     · Town Hall  · Arcade\nBooth   · Books         · Archives    · Car\n\nWalk along the road below each row. Use the gaps between buildings to head north or south. Stand in front of a door and press E.",
+    "Village album · " + list.length + " / " + world.discoveries.length,
+    list.join("  ·  ") || "Look for gold stars near the paths.",
     [["Back", close]],
   );
+}
+function explore(i: number) {
+  let d = world.discoveries[i];
+  function finish() {
+    if (!s.finds.includes(d.id)) {
+      s.finds.push(d.id);
+      save();
+      tone(660);
+      tone(880, 0.45, 0.18);
+    }
+    say(
+      d.name,
+      (d.thanks || d.more || d.text) +
+        (d.reward ? "\nReceived · " + d.reward : ""),
+    );
+  }
+  if (s.finds.includes(d.id)) {
+    say(d.name, d.more || d.thanks || d.text);
+    return;
+  }
+  if (d.needs) {
+    let left = d.needs.filter((id) => !s.finds.includes(id));
+    if (left.length) {
+      say(
+        d.name,
+        d.text +
+          "\nStill missing · " +
+          left
+            .map((id) => world.discoveries.find((v) => v.id === id)?.name)
+            .join(", "),
+      );
+      return;
+    }
+  }
+  if (d.choices) {
+    say(
+      d.name,
+      d.text,
+      d.choices.map((v, k): Option => [
+        v,
+        () => {
+          if (k === d.answer) {
+            tone(330);
+            tone(990, 0.32, 0.2);
+            tone(550, 0.4, 0.4);
+            finish();
+          } else
+            say(d.name, "The bucket slips back into the dark.", [
+              ["Try again", () => explore(i)],
+              ["Leave", close],
+            ]);
+        },
+      ]),
+    );
+    return;
+  }
+  if (d.reply) {
+    say(d.name, d.text, [
+      [d.reply, finish],
+      ["Leave", close],
+    ]);
+    return;
+  }
+  finish();
 }
 function work() {
   const a = chapter();
@@ -362,6 +489,7 @@ function advance(heard: boolean) {
   const p = point(host());
   s = {
     ...fresh(),
+    finds: s.finds,
     x: p.x,
     y: p.y + 23,
     day: s.day + 1,
@@ -458,6 +586,15 @@ function target() {
   return k;
 }
 function near() {
+  if (s.room < 0) {
+    const j = world.discoveries.findIndex(
+      (d) =>
+        dist(d.x, d.y) < 26 &&
+        (!s.finds.includes(d.id) || !["card", "flower"].includes(d.kind)),
+    );
+    if (j >= 0) return j + 16;
+  }
+
   if (s.room < 0)
     return (
       Array.from({ length: 16 }, (_, i) => i).find((i) => {
@@ -521,7 +658,8 @@ function interact() {
     return;
   }
   if (s.room < 0) {
-    door(i);
+    if (i >= 16) explore(i - 16);
+    else door(i);
     return;
   }
   if (i === 6) {
@@ -647,56 +785,16 @@ function blocked(x: number, y: number) {
           !(Math.abs(s.x - p.x) < 29 && Math.abs(s.y - p.y) < 9),
       )
     );
-  if (x < 12 || x > 788 || y < 16 || y > 538) return true;
-  return Array.from({ length: 16 }, (_, i) => point(i)).some(
-    (p, i) =>
-      Math.abs(x - p.x) < (i === 15 ? 33 : 72) &&
-      y > p.y - (i === 15 ? 21 : 76) &&
-      y < p.y + 6,
-  );
+  return solid(x, y);
 }
 function street(t: number) {
-  const camX = Math.round(Math.min(320, Math.max(0, s.x - 240))),
-    camY = Math.round(Math.min(274, Math.max(0, s.y - 135)));
+  const camX = Math.round(Math.min(480, Math.max(0, s.x - 240))),
+    camY = Math.round(Math.min(450, Math.max(0, s.y - 135)));
   c.save();
   c.translate(-camX, -camY);
-  box(0, 0, 800, 550, "#413850");
-  for (let j = 0; j < 4; j++) {
-    let y = j * 136;
-    box(0, y, 800, 102, "#796275");
-    box(0, y + 100, 800, 4, "#e4977c");
-    for (let i = 0; i < 800; i += 20) {
-      box(i, y + 94, 1, 6, purple);
-      box(i, y + 119, 11, 2, "#b67e75");
-    }
-    for (let i = 0; i < 4; i++) {
-      box(i * 200 + 178, y, 44, 106, "#413850");
-      for (let k = 0; k < 6; k++)
-        box(i * 200 + 179 + k * 7, y + 95, 4, 10, "#bca1a1");
-    }
-  }
-  for (let i = 0; i < 2300; i++)
-    box(
-      rand(i) * 800,
-      rand(i + 8) * 550,
-      rand(i + 2) * 5 + 1,
-      1,
-      i % 3 ? "#261c372f" : "#e4ab814d",
-    );
+  landscape(t, s.finds);
   for (let i = 0; i < 16; i++) {
-    let { x, y } = point(i),
-      n = i % 8 < 4 ? (i < 4 ? i : i - 4) : i < 8 ? i - 4 : i - 8;
-    if (i === 15) car(x, y);
-    else shop(x, y, i % 8 < 4 ? sites[n] : chapters[n].home, i);
-    for (let u of [-1, 1]) {
-      c.drawImage(
-        trees[(i + 1) % 2],
-        x + u * 77 - 18,
-        y - 39 + Math.round(Math.sin(t * 0.003 + i) * (flash ? 3 : 1)),
-        36,
-        44,
-      );
-    }
+    let { x, y } = point(i);
     if (i === destination())
       label("▼", x, y + 12 + Math.sin(t * 0.005) * 2, gold, 13);
     if (i === host()) animal(s.day + 1, x + 27, y + 13);
@@ -875,6 +973,23 @@ function room(t: number) {
 function frame(t: number) {
   const dt = Math.max(0, Math.min(0.1, (t - clock) / 1000));
   clock = t;
+  music(
+    audio,
+    sound,
+    intro >= 4 ? "silence" : intro >= 0 || title ? "soft" : s.phase,
+  );
+  if (intro >= 0) {
+    bedside(t, intro);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (mapOpen) {
+    let p = s.room < 0 ? s : point(place(roomId()));
+    atlas(p.x, p.y, destination(), names(), s.finds);
+    requestAnimationFrame(frame);
+    return;
+  }
+
   if (title) {
     skyline(t);
     requestAnimationFrame(frame);
@@ -926,6 +1041,7 @@ function frame(t: number) {
             () => {
               s = {
                 ...fresh(),
+                finds: s.finds,
                 day: s.day,
                 bag: s.done ? s.bag.slice(0, -1) : s.bag,
                 heard: s.heard,
@@ -1006,13 +1122,15 @@ function frame(t: number) {
         ? ""
         : s.room < 0
           ? "E · " +
-            (i === host()
-              ? chapter().name
-              : i === 15
-                ? "Car"
-                : i % 8 < 4
-                  ? "Enter"
-                  : "Visit")
+            (i >= 16
+              ? world.discoveries[i - 16].name
+              : i === host()
+                ? chapter().name
+                : i === 15
+                  ? "Car"
+                  : i % 8 < 4
+                    ? "Enter"
+                    : "Visit")
           : ["E · Exit", "E · Stairs", "E · Staff room"][i - 6] || "E · Search";
   requestAnimationFrame(frame);
 }
@@ -1020,6 +1138,10 @@ window.onkeydown = (e) => {
   let k = e.key.toLowerCase();
   if (k.startsWith("arrow")) e.preventDefault();
   if (e.repeat) return;
+  if (k === "m" && !title && panel.hidden) {
+    mapGuide();
+    return;
+  }
   if (k === "j") {
     journal();
     return;
@@ -1037,7 +1159,7 @@ window.onkeydown = (e) => {
 window.onkeyup = (e) => keys.delete(e.key.toLowerCase());
 window.onblur = () => keys.clear();
 window.onpagehide = () => {
-  if (!title) save();
+  if (!title && !preview) save();
 };
 el("#journal").onclick = journal;
 el("#sound").onclick = () => {
@@ -1047,14 +1169,17 @@ el("#sound").onclick = () => {
 };
 el("#menu").onclick = () => {
   if (!title) {
-    save();
+    if (!preview) save();
     startPage();
   }
 };
-fetch("./chapters.json")
-  .then((r) => r.json())
-  .then((data) => {
-    chapters = data;
-    startPage();
-    requestAnimationFrame(frame);
-  });
+Promise.all([
+  fetch("./chapters.json").then((r) => r.json()),
+  fetch("./village.json").then((r) => r.json()),
+  ...trees.map((im) => im.decode()),
+]).then(([data, layout]) => {
+  chapters = data;
+  design(layout, names());
+  startPage();
+  requestAnimationFrame(frame);
+});
